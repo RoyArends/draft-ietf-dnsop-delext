@@ -1,7 +1,7 @@
 %%%
 title = "DNS Protocol Modifications for Delegation Extensions"
 abbrev = "DELEXT"
-docName = "draft-ietf-dnsop-delext-13"
+docName = "draft-ietf-dnsop-delext-14"
 category = "std"
 updates = [1034, 4035, 6672, 6840, 6895, 9824]
 
@@ -12,7 +12,7 @@ keyword = ["Internet-Draft"]
 
 [seriesInfo]
 name = "Internet-Draft"
-value = "draft-ietf-dnsop-delext-13"
+value = "draft-ietf-dnsop-delext-14"
 stream = "IETF"
 status = "standard"
 
@@ -104,7 +104,7 @@ EDNS(0) [@!RFC6891] defines 16 bits as extended flags in the OPT record. These b
 Figure 1: OPT Record TTL Field with DE Flag
 ```
 
-The descriptions of the EXTENDED-RCODE, VERSION, DO, and Z are provided in [Section 6.1.3 of @!RFC6891]. The description of the CO flag is provided in [@!RFC9824].
+The descriptions of the EXTENDED-RCODE, VERSION, DO, and Z are provided in [@!RFC6891, section 6.1.3]. The description of the CO flag is provided in [@!RFC9824].
 
 The Delegation Extensions (DE) flag is Bit 2 ((#DEFLAG)).
 
@@ -113,23 +113,26 @@ The Delegation Extensions (DE) flag is Bit 2 ((#DEFLAG)).
 
 Delegation Types are DNS CLASS independent.
 
-(#alloc-iana) requests IANA to allocate the range 0xF000-0xF1FF (61440-61951) for Delegation Types. The Delegation Type range is divided into four segments. The segment in which a Delegation Type is allocated determines its handling in referral responses.
+(#alloc-iana) requests IANA to allocate the range 0xF000-0xF1FF (61440-61951) for Delegation Types. The Delegation Type range is divided into three segments. The segment in which a Delegation Type is allocated determines its handling in referral responses.
 
 The segmentation allows the intended referral behavior of a Delegation Type to be determined from its type code, avoiding the need to define or maintain separate per-type signaling for these behaviors.
 
 ```
 Decimal  Hex       Segment Description
-61440-   0xF000-   NS-Omitting Delegation Types
-61567    0xF07F
+61440-   0xF000-   NS-Omitting Delegation TYPEs
+61551    0xF06F            
+61552-   0xF070-   Private NS-Omitting Delegation TYPEs                        
+61567    0XF07F                            
 
-61568-   0xF080-   NS-Preserving Delegation Types
-61695    0xF0FF
+61568-   0xF080-   NS-Preserving Delegation TYPEs
+61679    0xF0EF    
+61680-   0xF0F0-   Private NS-Preserving Delegation TYPEs
+61695    0xF0FF                            
 
-61696-   0xF100-   On-Demand Delegation Types
-61935    0xF1EF
-
-61936-   0xF1F0-   Private Delegation Types
-61951    0xF1FF
+61696-   0xF100-   On-Demand Delegation TYPEs
+61935    0xF1EF    
+61936-   0xF1F0-   Private On-Demand Delegation TYPEs
+61951    0xF1FF    
 ```
 
 ## NS-Omitting Delegation Types
@@ -142,10 +145,10 @@ The NS-Preserving Delegation Type segment contains types for delegation mechanis
 The On-Demand Delegation Type segment contains types that are not ordinarily needed in referral responses and can instead be queried for explicitly. This avoids increasing referral response sizes with information that is not required during normal delegation processing. On-Demand Delegation Types MUST NOT appear at non-delegation points.
 
 ## Private Delegation Types
-The Private Delegation Type segment is reserved for Private Use as defined in [Section 4.1 of @!RFC8126]. Private Delegation Types have the same referral behavior as NS-Preserving Delegation Types. This allows Private Delegation Types to be used in referral responses without replacing the delegation information provided by the NS RRset. Private Delegation Types MUST NOT appear at non-delegation points.
+The Private Delegation Type segment in each range is reserved for Private Use as defined in [@!RFC8126, section 4.1]. 
 
 ## Updates to Allocation Policy
-[@!RFC6895] establishes the allocation policy for DNS Resource Record type numbers. (#crit) defines the criteria for determining whether an RR type is eligible for allocation as a Delegation Type. (#alloc-crit) specifies additional Expert Review criteria for allocation requests within the range 0xF000-0xF1EF.
+[@!RFC6895] establishes the allocation policy for DNS Resource Record type numbers. (#crit) defines the criteria for determining whether an RR type is eligible for allocation as a Delegation Type. (#alloc-crit) specifies additional Expert Review criteria for allocation requests within the ranges 0xF000-0xF06F, 0xF080-0xF0EF and 0xF100-0xF1EF.
 
 ### Criteria for Delegation Type Allocation {#crit}
 A Resource Record type is eligible for allocation as a Delegation Type, rather than as a Data Type, only if all of the following conditions are met:
@@ -166,9 +169,9 @@ When the value of the EDNS(0) DE flag is 0, the server behaves as a server that 
 ## Including Delegation Types in a Referral Response {#INCLUDEDT}
 When the EDNS(0) DE flag is set to 1, an authoritative server constructs a referral response according to the segment of each Delegation Type RRset present at the delegated name.
 
-NS-Omitting, NS-Preserving, and Private Delegation Type RRsets present at the delegated name MUST be included in the referral response. On-Demand Delegation Type RRsets MUST NOT be included unless explicitly queried for, as described in (#EXPLIC).
+NS-Omitting and NS-Preserving Delegation Type RRsets present at the delegated name MUST be included in the referral response. On-Demand Delegation Type RRsets MUST NOT be included unless explicitly queried for, as described in (#EXPLIC).
 
-If one or more NS-Omitting Delegation Type RRsets are present at the delegated name, the server MUST NOT include the NS RRset in the referral response, regardless of whether NS-Preserving or Private Delegation Type RRsets are also present and regardless of whether QTYPE=NS.
+If one or more NS-Omitting Delegation Type RRsets are present at the delegated name, the server MUST NOT include the NS RRset in the referral response, regardless of whether a NS-Preserving Delegation Type RRset is also present and regardless of whether QTYPE=NS.
 
 If no NS-Omitting Delegation Type RRsets are present, the server MUST include the NS RRset in the referral response. The presence of an NS-Omitting Delegation Type takes precedence over the NS-preserving behavior of an NS-Preserving Delegation Type.
 
@@ -179,18 +182,25 @@ Note that when the EDNS(0) DE flag is clear (i.e., set to 0), and no NS RRset ex
 If future Delegation Types require extended error codes with new semantics, those Delegation Types must define their own codes.
 
 ### Compact Denial of Existence {#COED}
-This document updates Compact Denial of Existence (CDOE) [@!RFC9824]. For queries with DE=0 and a QNAME below a delegation point containing an NS-Omitting Delegation Type RRset but no NS RRset, authoritative servers implementing Compact Denial of Existence (CDOE) [@!RFC9824] MUST NOT use the CDOE method when the DE flag is clear. Instead, they MUST return a conventional negative response with the corresponding DNSSEC denial-of-existence proof as specified in [@RFC4035] or [@RFC5155], regardless of whether the Compact Answers OK (CO) flag is set.
 
-For an NSEC zone, a single NSEC record whose owner name matches the delegation point and whose Next Domain Name is formed by prepending the label \043 to the delegation point satisfies both components of the Name Error proof. It covers both the queried name and the wildcard at the closest encloser, while its Type Bit Maps field indicates the types present at the delegation point. The label \043 sorts after the wildcard label (\042) in canonical ordering.
+This document updates Compact Denial of Existence (CDOE) [@!RFC9824]. For DE=0 queries with a QNAME below a delegation point containing an NS-Omitting Delegation Type RRset but no NS RRset, authoritative servers MUST NOT use the Compact Denial of Existence (CDOE) [@!RFC9824] NXNAME-based response. Instead, an authoritative server MUST return a negative response satisfying the DNSSEC denial-of-existence proof for NXDOMAIN as specified in [@!RFC4035] or [@!RFC5155].
 
-For an NSEC3 zone, the proof follows the closest-encloser construction specified in [@RFC5155]: an NSEC3 record matching the delegation point, whose Type Bit Maps field indicates the types present at the delegation point; an NSEC3 record covering the next closer name; and an NSEC3 record covering the wildcard at the closest encloser. All three NSEC3 records use a Next Hashed Owner Name formed by incrementing the corresponding hash value by one. For the two covering NSEC3 records, the Hashed Owner Name is formed by decrementing the hash value being denied by one. These operations are performed on the unencoded binary hash values, before Base32hex encoding.
+Returning an NXNAME-based response matching the queried name would not convey the presence of Delegation Types at the delegation point. An attacker could forward such a response to a Delegation-Extension-aware client, which would pass DNSSEC validation, and would be unable to provably demonstrate that a NS-Omitting Delegation existed above that name. This would prevent the downgrade detection described in (#ADTREQ) and (#DOSNON), and cause a denial of service to the original client.
 
-Returning an NXNAME-based response matching the queried name would not convey the presence of Delegation Types at the delegation point and would prevent the downgrade detection described in (#ADTREQ) and (#DOSNON).
+For an NSEC zone, a single NSEC record is synthesized with the owner name set to the delegation point and the Next Domain Name formed by appending a zero octet to the first label of the delegation point, like in [@!RFC9824, section 3.4]. The Type Bit Maps field will indicate the presence of NS-Omitting Delegation Type RRsets present at the delegation point for downgrade detection.
+
+For example, consider an "example.com" zone which has an NS-omitting delegation-type RRset at "deleg.example.com", but no NS RRset. Queries for "sub.deleg.example.com" with DE=0 would elicit an NXDOMAIN response with the following NSEC record:
+
+deleg.example.com. NSEC deleg\000.example.com. RRSIG NSEC DELEG
+
+This single NSEC record covers both the non-existent qname and the wildcard at closest encloser, as both the qname and wildcard fit within the NSEC span, and hence continues to satisfy the CDOE goal of minimizing NSEC records and response sizes.
+
+For an NSEC3 zone, the proof follows the closest-encloser construction specified in [@!RFC5155], as detailed in NSEC3 White Lies in [@!RFC7129, section B]. The closest encloser will be the delegation point, and thus the Type Bit Maps field will include any NS-Omitting Delegation Type RRsets present for downgrade detection.
 
 ## Explicit Queries for Delegation Types {#EXPLIC}
 When the EDNS(0) DE flag is set to 1 and the QNAME matches a delegation point, a query for a Delegation Type MUST result in an authoritative answer if the queried Delegation Type exists, or a NODATA response (AA flag set, RCODE=0, empty answer section).
 
-Note that when the EDNS(0) DE flag is clear, the presence of an NS RRset at the delegation point occludes other types, as clarified in [Section 7.18 of @!RFC2136], i.e., if an NS RRset exists at the delegation point, a query for a Delegation Type will result in a referral containing the NS RRset, regardless of whether the queried Delegation Type RRset exists at that delegation point.
+Note that when the EDNS(0) DE flag is clear, the presence of an NS RRset at the delegation point occludes other types, as clarified in [@!RFC2136, section 7.18], i.e., if an NS RRset exists at the delegation point, a query for a Delegation Type will result in a referral containing the NS RRset, regardless of whether the queried Delegation Type RRset exists at that delegation point.
 
 ## Queries for type ANY
 When the QNAME matches a delegation point, queries with QTYPE=ANY MUST apply the same handling to Delegation Type RRsets as is applied to other parent-side types (such as DS).
@@ -210,7 +220,7 @@ The presence of one or more NS-Omitting Delegation Type RRsets or an NS RRset in
 
 When one or more NS-Omitting Delegation Type RRsets are present in a referral, the resolver MUST use the information provided by those Delegation Type RRsets to process the delegation. Any NS records present in the referral MUST be ignored and MUST NOT be validated or cached.
 
-When no NS-Omitting Delegation Type RRsets are present, the resolver MUST use the NS RRset to process the delegation. NS-Preserving and Private Delegation Type RRsets present in the referral supplement the delegation information provided by NS-Omitting Delegation Type RRsets or by the NS RRset. 
+When no NS-Omitting Delegation Type RRsets are present, the resolver MUST use the NS RRset to process the delegation. An NS-Preserving Delegation Type RRset present in the referral supplements the delegation information provided by NS-Omitting Delegation Type RRsets or by the NS RRset. 
 
 The purpose of ignoring NS records in the presence of NS-Omitting Delegation Types is to avoid leakage of DNS messages over unencrypted transport (i.e., Do53) when servers, indicated by Delegation Types, fail to respond.
 
@@ -219,13 +229,13 @@ When a signed Delegation Type RRset is the result of a wildcard domain name expa
 When the referral contains no Delegation Type RRsets, the resolver MUST use NS records. Note that DNSSEC can prove the presence and absence of Delegation Types at a delegation.
 
 ## Algorithm for "Finding the Best Servers to Ask" {#finding-best}
-This document updates instructions for finding the best servers to ask, covered in [Section 5.3.3 of @!RFC1034] and [Section 3.4.1 of @!RFC6672] with the text "2. Find the best servers to ask." These instructions were informally updated by [Section 4.2 of @!RFC4035] for the DS RR type.
+This document updates instructions for finding the best servers to ask, covered in [@!RFC1034, section 5.3.3] and [@!RFC6672, section 3.4.1] with the text "2. Find the best servers to ask." These instructions were informally updated by [@!RFC4035, section 4.2] for the DS RR type.
 
 This document applies the behavior for DS RR types to Delegation Types.
 
 Each delegation level can have a mixture of Delegation Types and NS RR types, and Delegation-Extension-aware resolvers MUST be able to follow chains of delegations which combine both types in arbitrary ways.
 
-The terms SNAME and SLIST used here are defined in [Section 5.3.2 of @!RFC1034]:
+The terms SNAME and SLIST used here are defined in [@!RFC1034, section 5.3.2]:
 
 * SNAME is the domain name a query is searching for.
 
@@ -235,15 +245,15 @@ This document defines SLIST to be a set. Each individual value MUST be represent
 
 Neither [@!RFC1034] nor this document defines how a resolver uses SLIST. They only define how to populate it.
 
-A Delegation-Extension-aware resolver's SLIST needs to be able to hold multiple types of information, delegations defined by an NS RRset, and delegations defined by Delegation Type RRsets.
+A Delegation-Extension-aware resolver's SLIST needs to be able to hold multiple types of information, delegations defined by an NS RRset, and delegations defined by NS-Omitting Delegation Type RRsets.
 
 Delegations can create cyclic dependencies and/or lead to duplicate entries which point to the same server.
 
 Resolvers need to enforce suitable limits to prevent runaway processing even if someone has incorrectly configured some of the data used to create an SLIST.
 
-This is the same recommendation to bound the amount of work specified in [Section 5.3.3 of @!RFC1034].
+This is the same recommendation to bound the amount of work specified in [@!RFC1034, section 5.3].
 
-Step 2 of [Section 5.3.3 of @!RFC1034] is "2. Find the best servers to ask."
+Step 2 of [@!RFC1034, section 5.3.3] is "2. Find the best servers to ask."
 
 For Delegation-Extension-aware resolvers, this description becomes:
 
@@ -267,11 +277,11 @@ For Delegation-Extension-aware resolvers, this description becomes:
 > 
 > 2.2.2. If a given SNAME is proven to not have NS-Omitting Delegation Type RRsets but does have an NS RRset, the resolver MUST copy the NS RRset into SLIST.
 > 
-> 2.2.3. The resolver MUST process any NS-Preserving or Private Delegation Type RRsets according to the specification defining those types.
+> 2.2.3. The resolver MUST process any NS-Preserving Type RRsets according to the specification defining those types.
 > 
 > 2.2.4. If a given SNAME is proven to not have any Delegation Type RRsets or an NS RRset, remove the leftmost label from SNAME and go back to step 2.2, using the newly shortened SNAME. Note the existence of these RRsets stops this algorithm even if the SLIST is empty or if servers referenced by SLIST are unusable for any reason.
 
-The rest of Step 2's description in [Section 5.3.3 of @!RFC1034] is not affected by this document.
+The rest of Step 2's description in [@!RFC1034, section 5.3.3] is not affected by this document.
 
 Note that a query for QNAME="." and QTYPE=DS (or a Delegation Type) is nonsensical, as there is no zone that delegates to the root zone.
 
@@ -302,8 +312,8 @@ On receiving a referral from a DNSSEC-signed delegating zone, a validating resol
 
 When the ADT flag is set to 1 in any DNSKEY record in the DNSKEY RRset of the delegating zone, the validator MUST check the Delegation Type RRsets in the Authority section of the referral as follows:
 
-- If an NSEC or NSEC3 RR matching the delegated name is present, the set of NS-Omitting, NS-Preserving, and Private Delegation Types present in the Authority section MUST be equal to the set of corresponding types indicated by its Type Bit Maps field. On-Demand Delegation Types are disregarded in this comparison.
-- If the delegated name is covered by an NSEC3 RR with the Opt-Out flag set ([Section 8.9 of @!RFC5155]), the Authority section MUST NOT contain any Delegation Type RRsets.
+- If an NSEC or NSEC3 RR matching the delegated name is present, the set of NS-Omitting and NS-Preserving Delegation Types present in the Authority section MUST be equal to the set of corresponding types indicated by its Type Bit Maps field. On-Demand Delegation Types are disregarded in this comparison.
+- If the delegated name is covered by an NSEC3 RR with the Opt-Out flag set ([@!RFC5155, section 8.9]), the Authority section MUST NOT contain any Delegation Type RRsets.
 - Otherwise, the referral must be considered tampered with.
 
 On-Demand Delegation Types indicated by the Type Bit Maps are not required to be present in a referral response.
@@ -311,7 +321,7 @@ On-Demand Delegation Types indicated by the Type Bit Maps are not required to be
 When the ADT flag is clear, this consistency check does not apply. To be explicit, it means that a positive response with a DELEG RRset MUST NOT be treated as DNSSEC-bogus due to a clear ADT flag. The resolver processes the referral according to the procedures defined in (#RESREQ).
 
 ## Clarifications on Nonexistence Proofs
-This document updates [Section 4.1 of @!RFC6840] to include "NS or Delegation Types" in the Type Bit Maps as an indication of a delegation point, and generalizes applicability of ancestor delegation proof to all RR types that are authoritative at a delegation point.
+This document updates [@!RFC6840, section 4.1] to include "NS or Delegation Types" in the Type Bit Maps as an indication of a delegation point, and generalizes applicability of ancestor delegation proof to all RR types that are authoritative at a delegation point.
 
 The text in that section is updated as follows:
 
@@ -323,12 +333,12 @@ The text in that section is updated as follows:
 > 
 > * a signer field that is shorter than the owner name of the NSEC RR, or the original owner name for the NSEC3 RR.
 
-Ancestor delegation NSEC or NSEC3 RRs MUST NOT be used to assume nonexistence of any RRs below that zone cut, which include all RRs at that original owner name, other than types authoritative at the delegation point (DS and Delegation Types), and all RRs below that owner name regardless of type.
+> Ancestor delegation NSEC or NSEC3 RRs MUST NOT be used to assume nonexistence of any RRs below that zone cut, which include all RRs at that original owner name, other than types authoritative at the delegation point (DS and Delegation Types), and all RRs below that owner name regardless of type.
 
 ## Insecure Delegation Proofs
-This document updates [Section 4.4 of @!RFC6840] to include securing delegation point RRsets. The first paragraph of that section is updated to read:
+This document updates [@!RFC6840, section 4.4] to include securing delegation point RRsets. The first paragraph of that section is updated to read:
 
-[Section 5.2 of @!RFC4035] specifies that a validator, when proving a delegation is not secure, needs to check for the absence of the DS and SOA bits in the NSEC (or NSEC3) Type Bit Maps; this was clarified in [Section 4.1 of @!RFC6840].
+[@!RFC4035, section 5.2] specifies that a validator, when proving a delegation is not secure, needs to check for the absence of the DS and SOA bits in the NSEC (or NSEC3) Type Bit Maps; this was clarified in [@!RFC6840, section 4.1].
 
 This document updates [@!RFC4035] and [@!RFC6840] to specify that the validator MUST check for the presence of the NS or Delegation Type bits in the matching NSEC (or NSEC3) RR (proving that there is, indeed, a delegation).
 
@@ -386,7 +396,7 @@ In unsigned zones, no cryptographic protection against this attack is available.
 ## Denial-of-Service via DE Flag Manipulation {#DOSNON}
 (#INCLUDEDT) notes that when the DE flag is clear and no NS RRset exists at a delegation point, the authoritative name server must return a negative response. This behavior is intended to prevent a non-Delegation-Extension-aware resolver from exhausting other authoritative name servers for information it cannot act upon.
 
-An on-path attacker may set the DE flag in queries sent by a non-Delegation-Extension-aware resolver, causing an authoritative server to return Delegation Type RRsets instead of an NS RRset. At a delegation point containing both NS and NS-Omitting Delegation Type RRsets, the NSEC or NSEC3 record matching the delegation point indicates the presence of the NS RRset. As specified in [Section 4.1 of @!RFC6840], a validating resolver cannot use such an ancestor delegation proof to establish nonexistence below the delegation point. Consequently, injecting the DE flag cannot cause a  non-Delegation-Extension-aware validating resolver to accept an authenticated denial of existence for names below the delegation.
+An on-path attacker may set the DE flag in queries sent by a non-Delegation-Extension-aware resolver, causing an authoritative server to return Delegation Type RRsets instead of an NS RRset. At a delegation point containing both NS and NS-Omitting Delegation Type RRsets, the NSEC or NSEC3 record matching the delegation point indicates the presence of the NS RRset. As specified in [@!RFC6840, section 4.1], a validating resolver cannot use such an ancestor delegation proof to establish nonexistence below the delegation point. Consequently, injecting the DE flag cannot cause a  non-Delegation-Extension-aware validating resolver to accept an authenticated denial of existence for names below the delegation.
 
 Conversely, an on-path attacker may strip the DE flag from a query sent by a Delegation-Extension-aware resolver to a zone that publishes only Delegation Types and no NS RRsets, causing the server to return a negative response for a name that legitimately exists.
 
@@ -426,19 +436,22 @@ IANA is requested to update reservations in the "Resource Record (RR) TYPEs" reg
 ```
 Decimal  Hex       Registration Procedures  Note
 61440-   0xF000-   Expert Review or         NS-Omitting
-61567    0xF07F    Standards Action         Delegation TYPEs
+61551    0xF06F    Standards Action         Delegation TYPEs
+61552-   0xF070-                            Private NS-Omitting
+61567    0XF07F                             Delegation TYPEs
 
 61568-   0xF080-   Expert Review or         NS-Preserving
-61695    0xF0FF    Standards Action         Delegation TYPEs
+61679    0xF0EF    Standards Action         Delegation TYPEs
+61680-   0xF0F0-                            Private NS-Preserving
+61695    0xF0FF                             Delegation TYPEs
 
 61696-   0xF100-   Expert Review or         On-Demand
 61935    0xF1EF    Standards Action         Delegation TYPEs
-
-61936-   0xF1F0-   Private Use              Private
+61936-   0xF1F0-                            Private On-Demand
 61951    0xF1FF                             Delegation TYPEs
 ```
 
-Allocation requests in the range 0xF000-0xF1EF require Expert Review or Standards Action. The allocation must be made from the segment corresponding to the referral behavior of the Delegation Type as defined in (#alloc). The Designated Experts for this range are drawn from the RFC6895 Experts Pool.
+Allocation requests in the ranges 0xF000-0xF06F, 0xF080-0xF0EF and 0xF100-0xF1EF require Expert Review or Standards Action. The allocation must be made from the segment corresponding to the referral behavior of the Delegation Type as defined in (#alloc). The Designated Experts for this range are drawn from the RFC6895 Experts Pool.
 
 ## Additional Expert Review Criteria {#alloc-crit}
 In addition to the general Expert Review criteria established by [@!RFC6895], the Designated Experts should evaluate allocation requests for Delegation Types against the criteria in (#crit). The Designated Experts should also consider:
@@ -460,7 +473,7 @@ This document is heavily based on past work done by Tim April in [@I-D.tapril-ns
 
 Work on the Delegation Extensions protocol was started at the IETF 118 Hackathon. Hackathon participants: Christian Elmerot, David Blacka, David Lawrence, Edward Lewis, Erik Nygren, George Michaelson, Jan Včelák, Klaus Darilion, Libor Peltan, Manu Bretelle, Peter van Dijk, Petr Špaček, Philip Homburg, Ralf Weber, Roy Arends, Shane Kerr, Shumon Huque, Vandan Adhvaryu, Vladimír Čunát, Andreas Schulze.
 
-Other people joined the effort after the initial hackathon: Ben Schwartz, Bob Halley, Paul Hoffman, Miek Gieben, Ray Hunter, Håvard Eidnes, Ted Hardie, Michael Richardson, Florian Obser, Evan Hunt, Peter Thomassen, Carsten Strotmann, Mohamed Boucadair.
+Other people joined the effort after the initial hackathon: Ben Schwartz, Bob Halley, Paul Hoffman, Miek Gieben, Ray Hunter, Håvard Eidnes, Ted Hardie, Michael Richardson, Florian Obser, Evan Hunt, Peter Thomassen, Carsten Strotmann, Mohamed Boucadair, Brie Van Rosendale.
 
 The idea of allocating a range of delegation types was proposed by Petr Špaček [@I-D.peetterr-dnsop-parent-side-auth-types]. His contribution is rewarded by listing him as an author so he can share equally in the credit and blame.
 
