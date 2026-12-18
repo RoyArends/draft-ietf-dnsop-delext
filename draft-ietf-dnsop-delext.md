@@ -229,13 +229,13 @@ When a signed Delegation Type RRset is the result of a wildcard domain name expa
 When the referral contains no Delegation Type RRsets, the resolver MUST use NS records. Note that DNSSEC can prove the presence and absence of Delegation Types at a delegation.
 
 ## Algorithm for "Finding the Best Servers to Ask" {#finding-best}
-This document updates instructions for finding the best servers to ask, covered in [@!RFC1034, section 5.3.3] and [@!RFC6672, section 3.4.1] with the text "2. Find the best servers to ask." These instructions were informally updated by [@!RFC4035, section 4.2] for the DS RR type.
+This document updates instructions for finding the best servers to ask, covered in Section 5.3.3 of RFC 1034 [@!STD13] and [@!RFC6672, section 3.4.1] with the text "2. Find the best servers to ask." These instructions were informally updated by [@!RFC4035, section 4.2] for the DS RR type.
 
 This document applies the behavior for DS RR types to Delegation Types.
 
 Each delegation level can have a mixture of Delegation Types and NS RR types, and Delegation-Extension-aware resolvers MUST be able to follow chains of delegations which combine both types in arbitrary ways.
 
-The terms SNAME and SLIST used here are defined in [@!RFC1034, section 5.3.2]:
+The terms SNAME and SLIST used here are defined in Section 5.3.2 of RFC 1034 [@!STD13]:
 
 * SNAME is the domain name a query is searching for.
 
@@ -243,7 +243,7 @@ The terms SNAME and SLIST used here are defined in [@!RFC1034, section 5.3.2]:
 
 This document defines SLIST to be a set. Each individual value MUST be represented only once in the final SLIST even if it was encountered multiple times during SLIST construction.
 
-Neither [@!RFC1034] nor this document defines how a resolver uses SLIST. They only define how to populate it.
+Neither RFC 1034 [@!STD13] nor this document defines how a resolver uses SLIST. They only define how to populate it.
 
 A Delegation-Extension-aware resolver's SLIST needs to be able to hold multiple types of information, delegations defined by an NS RRset, and delegations defined by NS-Omitting Delegation Type RRsets.
 
@@ -251,9 +251,9 @@ Delegations can create cyclic dependencies and/or lead to duplicate entries whic
 
 Resolvers need to enforce suitable limits to prevent runaway processing even if someone has incorrectly configured some of the data used to create an SLIST.
 
-This is the same recommendation to bound the amount of work specified in [@!RFC1034, section 5.3].
+This is the same recommendation to bound the amount of work specified in Section 5.3 of RFC 1034 [@!STD13].
 
-Step 2 of [@!RFC1034, section 5.3.3] is "2. Find the best servers to ask."
+Step 2 of Section 5.3.3 of RFC 1034 [@!STD13] is "2. Find the best servers to ask."
 
 For Delegation-Extension-aware resolvers, this description becomes:
 
@@ -281,7 +281,7 @@ For Delegation-Extension-aware resolvers, this description becomes:
 > 
 > 2.2.4. If a given SNAME is proven to not have any Delegation Type RRsets or an NS RRset, remove the leftmost label from SNAME and go back to step 2.2, using the newly shortened SNAME. Note the existence of these RRsets stops this algorithm even if the SLIST is empty or if servers referenced by SLIST are unusable for any reason.
 
-The rest of Step 2's description in [@!RFC1034, section 5.3.3] is not affected by this document.
+The rest of Step 2's description in Section 5.3.3 of RFC 1034 [@!STD13] is not affected by this document.
 
 Note that a query for QNAME="." and QTYPE=DS (or a Delegation Type) is nonsensical, as there is no zone that delegates to the root zone.
 
