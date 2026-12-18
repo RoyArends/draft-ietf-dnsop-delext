@@ -7,8 +7,8 @@ Internet-Draft                                                     ICANN
 Updates: 1034, 4035, 6672, 6840, 6895, 9824 (if              P. van Dijk
          approved)                                              PowerDNS
 Intended status: Standards Track                               P. Špaček
-Expires: 7 June 2027                                                 ISC
-                                                         4 December 2026
+Expires: 21 June 2027                                                ISC
+                                                        18 December 2026
 
 
           DNS Protocol Modifications for Delegation Extensions
@@ -40,7 +40,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 June 2027.
+   This Internet-Draft will expire on 21 June 2027.
 
 Copyright Notice
 
@@ -53,7 +53,7 @@ Copyright Notice
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 1]
+Arends, et al.            Expires 21 June 2027                  [Page 1]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -109,7 +109,7 @@ Table of Contents
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 2]
+Arends, et al.            Expires 21 June 2027                  [Page 2]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -165,7 +165,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 3]
+Arends, et al.            Expires 21 June 2027                  [Page 3]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -221,7 +221,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 4]
+Arends, et al.            Expires 21 June 2027                  [Page 4]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -277,7 +277,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 5]
+Arends, et al.            Expires 21 June 2027                  [Page 5]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -293,7 +293,7 @@ Internet-Draft                   DELEXT                    December 2026
    type numbers.  Section 3.5.1 defines the criteria for determining
    whether an RR type is eligible for allocation as a Delegation Type.
    Section 9.4 specifies additional Expert Review criteria for
-   allocation requests within the ranges 0xF000-0xF06F, 0xF080-0xF0EF
+   allocation requests within the ranges 0xF000-0xF06F, 0xF080-0xF0EF,
    and 0xF100-0xF1EF.
 
 3.5.1.  Criteria for Delegation Type Allocation
@@ -316,12 +316,13 @@ Internet-Draft                   DELEXT                    December 2026
 
 4.  Name Server Requirements
 
-   Delegation-Extension-aware name servers MUST copy the value of the
-   EDNS(0) DE flag (Section 2.3) from the request to the response.
+   Absent validation errors when processing a request, Delegation-
+   Extension-aware name servers MUST copy the value of the EDNS(0) DE
+   flag (Section 2.3) from the request to the response.
 
    When the value of the EDNS(0) DE flag is 0, the server behaves as a
-   server that does not implement this specification, i.e., Delegation
-   Types are processed as ordinary Data Types.
+   server that does not implement this specification (i.e., Delegation
+   Types are processed as ordinary Data Types).
 
 4.1.  Including Delegation Types in a Referral Response
 
@@ -332,8 +333,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-
-Arends, et al.             Expires 7 June 2027                  [Page 6]
+Arends, et al.            Expires 21 June 2027                  [Page 6]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -389,7 +389,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 7]
+Arends, et al.            Expires 21 June 2027                  [Page 7]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -445,7 +445,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 8]
+Arends, et al.            Expires 21 June 2027                  [Page 8]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -501,7 +501,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                  [Page 9]
+Arends, et al.            Expires 21 June 2027                  [Page 9]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -557,7 +557,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 10]
+Arends, et al.            Expires 21 June 2027                 [Page 10]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -613,7 +613,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 11]
+Arends, et al.            Expires 21 June 2027                 [Page 11]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -631,7 +631,7 @@ Internet-Draft                   DELEXT                    December 2026
    To avoid a downgrade attack, where the Delegation Type RRsets, NSEC
    (or NSEC3) RRsets and their signatures can be replaced by unsigned NS
    records, a secure signal in the form of a DNSKEY flag is introduced.
-   See Section 8.2.1 for the specific Threat Model.  This secure signal
+   See Section 8.2.1 for the specific threat model.  This secure signal
    indicates that NSEC or NSEC3 records MUST be present in a referral
    response.
 
@@ -669,7 +669,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 12]
+Arends, et al.            Expires 21 June 2027                 [Page 12]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -725,7 +725,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 13]
+Arends, et al.            Expires 21 June 2027                 [Page 13]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -781,7 +781,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 14]
+Arends, et al.            Expires 21 June 2027                 [Page 14]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -837,7 +837,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 15]
+Arends, et al.            Expires 21 June 2027                 [Page 15]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -893,7 +893,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 16]
+Arends, et al.            Expires 21 June 2027                 [Page 16]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -949,7 +949,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 17]
+Arends, et al.            Expires 21 June 2027                 [Page 17]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -1005,7 +1005,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 18]
+Arends, et al.            Expires 21 June 2027                 [Page 18]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -1044,11 +1044,11 @@ Internet-Draft                   DELEXT                    December 2026
    61951    0xF1FF                             Delegation TYPEs
 
    Allocation requests in the ranges 0xF000-0xF06F, 0xF080-0xF0EF and
-   0xF100-0xF1EF require Expert Review or Standards Action.  The
-   allocation must be made from the segment corresponding to the
-   referral behavior of the Delegation Type as defined in Section 3.
-   The Designated Experts for this range are drawn from the RFC6895
-   Experts Pool.
+   0xF100-0xF1EF require Expert Review (Section 4.5 of [RFC8126]) or
+   Standards Action (Section 4.9 of [RFC8126]).  The allocation must be
+   made from the segment corresponding to the referral behavior of the
+   Delegation Type as defined in Section 3.  The Designated Experts for
+   this range are drawn from the [RFC6895] Experts Pool.
 
 9.4.  Additional Expert Review Criteria
 
@@ -1061,7 +1061,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 19]
+Arends, et al.            Expires 21 June 2027                 [Page 19]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -1089,9 +1089,9 @@ Internet-Draft                   DELEXT                    December 2026
       and whether any additional security considerations apply.
 
    The Designated Experts may approve allocation requests accompanied by
-   a stable, publicly available specification that need not be an RFC,
-   provided that the specification is sufficiently detailed to allow
-   independent interoperable implementation.
+   a stable, publicly available specification that need not necessarily
+   be an RFC, provided that the specification is sufficiently detailed
+   to allow independent interoperable implementations.
 
    Allocation requests for Delegation Types that introduce new protocol
    behaviors or that interact with the mechanisms defined in Section 4,
@@ -1117,7 +1117,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 20]
+Arends, et al.            Expires 21 June 2027                 [Page 20]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -1173,7 +1173,7 @@ Internet-Draft                   DELEXT                    December 2026
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 21]
+Arends, et al.            Expires 21 June 2027                 [Page 21]
 
 Internet-Draft                   DELEXT                    December 2026
 
@@ -1209,10 +1209,6 @@ Internet-Draft                   DELEXT                    December 2026
               Considerations", BCP 42, RFC 6895, DOI 10.17487/RFC6895,
               April 2013, <https://www.rfc-editor.org/info/rfc6895>.
 
-   [RFC7129]  Gieben, R. and W. Mekking, "Authenticated Denial of
-              Existence in the DNS", RFC 7129, DOI 10.17487/RFC7129,
-              February 2014, <https://www.rfc-editor.org/info/rfc7129>.
-
    [RFC8126]  Cotton, M., Leiba, B., and T. Narten, "Guidelines for
               Writing an IANA Considerations Section in RFCs", BCP 26,
               RFC 8126, DOI 10.17487/RFC8126, June 2017,
@@ -1227,16 +1223,16 @@ Internet-Draft                   DELEXT                    December 2026
               DOI 10.17487/RFC8914, October 2020,
               <https://www.rfc-editor.org/info/rfc8914>.
 
-
-
-Arends, et al.             Expires 7 June 2027                 [Page 22]
-
-Internet-Draft                   DELEXT                    December 2026
-
-
    [RFC9499]  Hoffman, P. and K. Fujiwara, "DNS Terminology", BCP 219,
               RFC 9499, DOI 10.17487/RFC9499, March 2024,
               <https://www.rfc-editor.org/info/rfc9499>.
+
+
+
+Arends, et al.            Expires 21 June 2027                 [Page 22]
+
+Internet-Draft                   DELEXT                    December 2026
+
 
    [RFC9824]  Huque, S., Elmerot, C., and O. Gudmundsson, "Compact
               Denial of Existence in DNSSEC", RFC 9824,
@@ -1259,6 +1255,10 @@ Internet-Draft                   DELEXT                    December 2026
               ns2-01, 13 July 2020,
               <https://datatracker.ietf.org/doc/html/draft-tapril-
               ns2-01>.
+
+   [RFC7129]  Gieben, R. and W. Mekking, "Authenticated Denial of
+              Existence in the DNS", RFC 7129, DOI 10.17487/RFC7129,
+              February 2014, <https://www.rfc-editor.org/info/rfc7129>.
 
 Authors' Addresses
 
@@ -1285,4 +1285,4 @@ Authors' Addresses
 
 
 
-Arends, et al.             Expires 7 June 2027                 [Page 23]
+Arends, et al.            Expires 21 June 2027                 [Page 23]
