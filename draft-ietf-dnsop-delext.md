@@ -6,7 +6,7 @@ category = "std"
 updates = [1034, 4035, 6672, 6840, 6895, 9824]
 
 ipr = "trust200902"
-area = "General"
+area = "OPS"
 workgroup = "DNSOP"
 keyword = ["Internet-Draft"]
 
@@ -148,7 +148,7 @@ The On-Demand Delegation Type segment contains types that are not ordinarily nee
 The Private Delegation Type segment in each range is reserved for Private Use as defined in [@!RFC8126, section 4.1]. 
 
 ## Updates to Allocation Policy
-[@!RFC6895] establishes the allocation policy for DNS Resource Record type numbers. (#crit) defines the criteria for determining whether an RR type is eligible for allocation as a Delegation Type. (#alloc-crit) specifies additional Expert Review criteria for allocation requests within the ranges 0xF000-0xF06F, 0xF080-0xF0EF and 0xF100-0xF1EF.
+[@!RFC6895] establishes the allocation policy for DNS Resource Record type numbers. (#crit) defines the criteria for determining whether an RR type is eligible for allocation as a Delegation Type. (#alloc-crit) specifies additional Expert Review criteria for allocation requests within the ranges 0xF000-0xF06F, 0xF080-0xF0EF, and 0xF100-0xF1EF.
 
 ### Criteria for Delegation Type Allocation {#crit}
 A Resource Record type is eligible for allocation as a Delegation Type, rather than as a Data Type, only if all of the following conditions are met:
@@ -162,9 +162,9 @@ A Resource Record type is eligible for allocation as a Delegation Type, rather t
 RR types that do not meet all of these criteria MUST NOT be allocated from the Delegation Types range.
 
 # Name Server Requirements {#NSREQ}
-Delegation-Extension-aware name servers MUST copy the value of the EDNS(0) DE flag ((#DE)) from the request to the response.
+Absent validation errors when processing a request, Delegation-Extension-aware name servers MUST copy the value of the EDNS(0) DE flag ((#DE)) from the request to the response.
 
-When the value of the EDNS(0) DE flag is 0, the server behaves as a server that does not implement this specification, i.e., Delegation Types are processed as ordinary Data Types.
+When the value of the EDNS(0) DE flag is 0, the server behaves as a server that does not implement this specification (i.e., Delegation Types are processed as ordinary Data Types).
 
 ## Including Delegation Types in a Referral Response {#INCLUDEDT}
 When the EDNS(0) DE flag is set to 1, an authoritative server constructs a referral response according to the segment of each Delegation Type RRset present at the delegated name.
@@ -195,7 +195,7 @@ deleg.example.com. NSEC deleg\000.example.com. RRSIG NSEC DELEG
 
 This single NSEC record covers both the non-existent qname and the wildcard at closest encloser, as both the qname and wildcard fit within the NSEC span, and hence continues to satisfy the CDOE goal of minimizing NSEC records and response sizes.
 
-For an NSEC3 zone, the proof follows the closest-encloser construction specified in [@!RFC5155], as detailed in NSEC3 White Lies in [@!RFC7129, section B]. The closest encloser will be the delegation point, and thus the Type Bit Maps field will include any NS-Omitting Delegation Type RRsets present for downgrade detection.
+For an NSEC3 zone, the proof follows the closest-encloser construction specified in [@!RFC5155], as detailed in NSEC3 White Lies in [@?RFC7129, section B]. The closest encloser will be the delegation point, and thus the Type Bit Maps field will include any NS-Omitting Delegation Type RRsets present for downgrade detection.
 
 ## Explicit Queries for Delegation Types {#EXPLIC}
 When the EDNS(0) DE flag is set to 1 and the QNAME matches a delegation point, a query for a Delegation Type MUST result in an authoritative answer if the queried Delegation Type exists, or a NODATA response (AA flag set, RCODE=0, empty answer section).
@@ -288,7 +288,7 @@ Note that a query for QNAME="." and QTYPE=DS (or a Delegation Type) is nonsensic
 # DNSSEC Requirements {#DNSSECREQ}
 In a DNSSEC-signed zone, Delegation Type RRsets MUST be signed.
 
-To avoid a downgrade attack, where the Delegation Type RRsets, NSEC (or NSEC3) RRsets and their signatures can be replaced by unsigned NS records, a secure signal in the form of a DNSKEY flag is introduced. See (#DSTRIP) for the specific Threat Model. This secure signal indicates that NSEC or NSEC3 records MUST be present in a referral response.
+To avoid a downgrade attack, where the Delegation Type RRsets, NSEC (or NSEC3) RRsets and their signatures can be replaced by unsigned NS records, a secure signal in the form of a DNSKEY flag is introduced. See (#DSTRIP) for the specific threat model. This secure signal indicates that NSEC or NSEC3 records MUST be present in a referral response.
 
 ## The DNSKEY-ADT Flag {#ADT}
 The DNSKEY Flags field consists of 16 bits shown in Figure 2. 
@@ -451,7 +451,7 @@ Decimal  Hex       Registration Procedures  Note
 61951    0xF1FF                             Delegation TYPEs
 ```
 
-Allocation requests in the ranges 0xF000-0xF06F, 0xF080-0xF0EF and 0xF100-0xF1EF require Expert Review or Standards Action. The allocation must be made from the segment corresponding to the referral behavior of the Delegation Type as defined in (#alloc). The Designated Experts for this range are drawn from the RFC6895 Experts Pool.
+Allocation requests in the ranges 0xF000-0xF06F, 0xF080-0xF0EF, and 0xF100-0xF1EF require Expert Review ([@!RFC8126, section 4.5]) or Standards Action ([@!RFC8126, section 4.9]). The allocation must be made from the segment corresponding to the referral behavior of the Delegation Type as defined in (#alloc). The Designated Experts for this range are drawn from the [@!RFC6895] Experts Pool.
 
 ## Additional Expert Review Criteria {#alloc-crit}
 In addition to the general Expert Review criteria established by [@!RFC6895], the Designated Experts should evaluate allocation requests for Delegation Types against the criteria in (#crit). The Designated Experts should also consider:
@@ -464,7 +464,7 @@ In addition to the general Expert Review criteria established by [@!RFC6895], th
 
 * Whether the security properties of the proposed Delegation Type are compatible with the DNSSEC signing requirements of (#DNSSECREQ), and whether any additional security considerations apply.
 
-The Designated Experts may approve allocation requests accompanied by a stable, publicly available specification that need not be an RFC, provided that the specification is sufficiently detailed to allow independent interoperable implementation.
+The Designated Experts may approve allocation requests accompanied by a stable, publicly available specification that need not be necessarily an RFC, provided that the specification is sufficiently detailed to allow independent interoperable implementations.
 
 Allocation requests for Delegation Types that introduce new protocol behaviors or that interact with the mechanisms defined in (#NSREQ), (#RESREQ), or (#DNSSECREQ) of this document must be accompanied by, or integrated into, a Standards Track document.
 
